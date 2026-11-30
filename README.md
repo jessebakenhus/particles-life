@@ -11,9 +11,9 @@ Die **Interaktionsmatrix** bestimmt maßgeblich, wie sich die Partikel verhalten
 | Typ | A     | B     | C     | D     |
 |-----|-------|-------|-------|-------|
 | **A** | +0.5  | -0.3  | +0.8  | 0.0   |
-| **B** | -0.7  | +0.2  | 0.0   | +0.4  |
-| **C** | +0.1  | +0.6  | -0.4  | -0.2  |
-| **D** | 0.0   | -0.5  | +0.7  | +0.3  |
+| **B** |  ---  | +0.2  | 0.0   | +0.4  |
+| **C** |  ---  |  ---  | -0.4  | -0.2  |
+| **D** |  ---  |  ---  |  ---  | +0.3  |
 
 Zusätzlich spielen der Abstand zwischen den Partikeln und globale Simulationsparameter eine Rolle.
 
