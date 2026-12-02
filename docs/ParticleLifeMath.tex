@@ -1,0 +1,102 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{diagbox}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+
+\begin{document}
+
+
+\section{Position}
+\[
+P =
+\begin{bmatrix}
+ x_1 & \cdots & x_i \\
+ y_1 & \cdots & y_i
+\end{bmatrix}.
+\]
+
+\section{Feld}
+\[
+F_j(x,y) = -\frac{1}{r^3}
+\begin{bmatrix}
+ x \\
+ y
+\end{bmatrix},
+\qquad
+r = \sqrt{x^2+y^2}.
+\]
+
+Der Parameter r bestimmt wie stark das Feld ist. Definiert in Partikeltypen.
+
+\section{Partikeltypen}
+
+\[
+\begin{array}{c|cc}
+\text{\diagbox[]{$j$}{$i$}} & A & B \\
+\hline
+A & F_{AA} & F_{BA} \\
+B & - & F_{BB}
+\end{array}
+\]
+
+
+\section{Abstand}
+\[
+\Delta x = x_i-x_j,
+\qquad
+\Delta y = y_i-y_j.
+\]
+\[
+d_{ij} = \sqrt{\Delta x^2+\Delta y^2}.
+\]
+
+\section{Gewichtung und Beschleunigung}
+Für Abstände im Intervall $d_{ij}\in[0,7.85]$ gilt:
+\[
+w_{ij} = \cos(d_{ij})\,e^{-d_{ij}/3}.
+\]
+\[
+A_i = \sum_{j\neq i} w_{ij}\,F_j(x_i,y_i).
+\]
+\[
+A =
+\begin{bmatrix}
+    A_1 & \cdots & A_i
+\end{bmatrix}
+\]
+
+\section{Geschwindigkeitsupdate}
+\[
+V_{t+\Delta t}=V_t+A_t\,\Delta t.
+\]
+
+\section{Positionsupdate}
+\[
+P_{t+\Delta t}=P_t+V_{t+\Delta t}\,\Delta t.
+\]
+
+\section{Optimierung}
+
+\subsection{Spacial Hash Grid}
+
+Ressources:
+
+Theory:
+https://www.youtube.com/watch?v=D2M8jTtKi44
+
+Code:
+https://www.youtube.com/watch?v=sx4IIQL0x7c
+
+Tutorial:
+https://carmencincotti.com/2022-10-31/spatial-hash-maps-part-one/
+
+https://carmencincotti.com/2022-11-07/spatial-hash-maps-part-two/
+
+\end{document}
