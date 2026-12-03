@@ -1,22 +1,22 @@
 import numpy as np
+
 from particles_life.domain.model import Particles
 
 
 class Simulation:
-
     def __init__(self, params):
         self.params = params
         self.particles = Particles(params)
 
     def step(self):
-        #zeitschritt durchrechnen
+        # zeitschritt durchrechnen
         p = self.params
         x, y = self.particles.positions
         types = self.particles.types
         matrix = self.particles.interaction_matrix
         a = np.zeros((2, p.n_particles))
 
-        # jedes Partikel i + die Kraft aller j 
+        # jedes Partikel i + die Kraft aller j
         for i in range(p.n_particles):
             # Abstand von i zu allen j
             dx = x[i] - x
