@@ -32,4 +32,3 @@ class Particles:
 
         # listen mergen (2 x n)
         self.positions = np.array([x_werte, y_werte])
-        
