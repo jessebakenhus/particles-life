@@ -22,5 +22,5 @@ def run(viewmodel):
     _animation = FuncAnimation(
         fig, update, interval=30, blit=True, cache_frame_data=False
     )
-    
+
     plt.show()
