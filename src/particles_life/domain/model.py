@@ -9,6 +9,11 @@ class SimulationParameter:
         world_size=100.0,
         seed=None,
         interaction_matrix=None,
+        max_influence_range=7.85,
+        decay=3.0,
+        min_distance=0.5,
+        friction=1.0,
+        time_step=0.01,
     ):
         if n_particles < 1:
             raise ValueError("n_particles muss mindestens 1 sein")
@@ -16,12 +21,23 @@ class SimulationParameter:
             raise ValueError("n_types muss mindestens 1 sein")
         if world_size <= 0:
             raise ValueError("world_size muss größer als 0 sein")
+        if time_step <= 0:
+            raise ValueError("time_step muss größer als 0 sein")
+        if min_distance <= 0:
+            raise ValueError("min_distance muss größer als 0 sein")
+        if friction < 0 or friction * time_step >= 1:
+            raise ValueError("friction * time_step muss zwischen 0 und 1 liegen")
 
         self.n_particles = n_particles
         self.world_size = world_size
         self.seed = seed
         self.n_types = n_types
         self.interaction_matrix = interaction_matrix
+        self.max_influence_range = max_influence_range
+        self.decay = decay
+        self.min_distance = min_distance
+        self.friction = friction
+        self.time_step = time_step
 
 
 class Particles:
