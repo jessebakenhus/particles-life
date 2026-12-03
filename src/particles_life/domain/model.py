@@ -15,7 +15,7 @@ class SimulationParameter:
 
 class Particles:
     def __init__(self, params):
-        # Zufallsgenerator mit Seed 
+        # Zufallsgenerator mit Seed
         rng = np.random.default_rng(params.seed)
 
         anzahl = params.n_particles
@@ -32,3 +32,4 @@ class Particles:
 
         # listen mergen (2 x n)
         self.positions = np.array([x_werte, y_werte])
+        
