@@ -31,13 +31,17 @@ class Simulation:
             m = matrix[types[i], types]
 
             # Feld mit Mindestabstand, dann Summe über alle j
-            nenner = np.maximum(d, p.min_distance) ** 3 # shortcut: min_distance begrenzt 1/r³ nach unten, Doku hat keine Untergrenze; upgrade wenn Doku-Formel übernommen wird
+            # shortcut: min_distance begrenzt 1/r³ nach unten, Doku hat keine
+            # Untergrenze; upgrade wenn Doku-Formel übernommen wird
+            nenner = np.maximum(d, p.min_distance) ** 3
             a[0, i] = np.sum(m * w * -dx / nenner)
             a[1, i] = np.sum(m * w * -dy / nenner)
 
         # Geschwindigkeit: V_neu = (1 - Reibung * dt) * V + A * dt
         v = self.particles.velocities
-        v = (1 - p.friction * p.time_step) * v + a * p.time_step # shortcut: Reibung ist nicht in ParticleLifeMath.tex, Doku hat V_neu = V + A·dt; entfernen oder dokumentieren
+        # shortcut: Reibung ist nicht in ParticleLifeMath.tex, Doku hat V_neu = V + A·dt;
+        # entfernen oder dokumentieren
+        v = (1 - p.friction * p.time_step) * v + a * p.time_step
         self.particles.velocities = v
         # Position mit der neuen Geschwindigkeit: P_neu = P + V_neu * dt
         self.particles.positions = self.particles.positions + v * p.time_step
