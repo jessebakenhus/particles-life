@@ -45,3 +45,25 @@ class Simulation:
         self.particles.velocities = v
         # Position mit der neuen Geschwindigkeit: P_neu = P + V_neu * dt
         self.particles.positions = self.particles.positions + v * p.time_step
+
+        pos = self.particles.positions
+        L = p.world_size
+        for i in range(p.n_particles):
+            # linke Wand (x = 0)
+            if pos[0, i] < 0:
+                # Position wird an y-Achse gespiegelt
+                pos[0, i] = -pos[0, i]
+                # Geschwindigkeit in x Richtung umgedreht (entgegengesetzt)
+                v[0, i] = -v[0, i]
+            # rechte Wand (x = L)
+            if pos[0, i] > L:
+                pos[0, i] = L - (pos[0, i] - L)
+                v[0, i] = -v[0, i]
+            # untere Wand (y = 0)
+            if pos[1, i] < 0:
+                pos[1, i] = -pos[1, i]  # wieder spiegeln aber diesmal an x-Achse
+                v[1, i] = -v[1, i]  # Geschw. in y-R.  umdrehen
+            # obere Wand (y = L)
+            if pos[1, i] > L:
+                pos[1, i] = L - (pos[1, i] - L)
+                v[1, i] = -v[1, i]
