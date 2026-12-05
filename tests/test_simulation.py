@@ -179,7 +179,7 @@ def test_negative_matrix_stoesst_partikel_ab():
         n_particles=2, n_types=1, interaction_matrix=[[-1.0]], seed=1
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 1.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 51.0], [50.0, 50.0]])
     sim.step()
     vx = sim.particles.velocities[0]
     assert vx[0] < 0  # gleiches ÜPrinzip wie dadrüber
@@ -247,17 +247,16 @@ def test_beschleunigung_entspricht_formel():
         time_step=0.01,
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 2.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 52.0], [50.0, 50.0]])
     sim.step()
-    dx = 0.0 - 2.0
+    dx = 50.0 - 52.0
     d = abs(dx)
     w = np.cos(d) * np.exp(-d / 3.0)
     erwartet = w * (-1 / d**3 * dx) * 0.01
     vx = sim.particles.velocities[0]
     assert vx[0] == pytest.approx(erwartet)
-    assert vx[1] == pytest.approx(
-        -erwartet
-    )  # P1 hat dx = +2, also umgekehrtes Vorzeichen
+    # P1 hat dx = +2, also umgekehrtes Vorzeichen
+    assert vx[1] == pytest.approx(-erwartet)
 
 
 def test_impulserhaltung_bei_symmetrischer_matrix():
@@ -333,6 +332,7 @@ def test_gleicher_seed_gleicher_verlauf():
         b.step()
     assert (a.particles.positions == b.particles.positions).all()
 
+
 def sim_mit_partikel(position, geschwindigkeit):
     # Hilfsfunktion, um nicht immer Simulation neu zu erstellen:
     # ein einzelnes Partikel, Welt 0..10, keine Reibung, keine Kraft auf sich selbst
@@ -386,4 +386,3 @@ def test_ecke_spiegelt_beide_richtungen():
     sim.step()
     assert sim.particles.positions[:, 0] == pytest.approx([0.01, 0.01])
     assert sim.particles.velocities[:, 0] == pytest.approx([2.0, 2.0])
-

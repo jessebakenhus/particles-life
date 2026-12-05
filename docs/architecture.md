@@ -122,3 +122,6 @@ Der Code weicht an drei Stellen von `ParticleLifeMath.tex` ab:
 
 - **Mindestabstand:** Im Nenner steht `max(d, min_distance)³` statt `d³`. So explodieren die Kräfte nicht, wenn sich zwei Partikel fast berühren. Ist besser so in der Praxis, sollte man so lassen
 - **Reibung:** Die Geschwindigkeit wird mit `friction` gedämpft. Sollte man in der Mathe Doku ergänzen (Marvin). Mit `friction = 0` stimmt der Code wieder mit der Doku überein.
+- **Weltgrenzen:** Partikel prallen an den Wänden von `[0, world_size]` ab
+  (Position gespiegelt, Geschwindigkeit in Wandrichtung umgedreht).
+  Alternativen wie periodische Ränder oder Klemmen wurden nicht gewählt.
