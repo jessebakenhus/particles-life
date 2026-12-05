@@ -332,3 +332,58 @@ def test_gleicher_seed_gleicher_verlauf():
         a.step()
         b.step()
     assert (a.particles.positions == b.particles.positions).all()
+
+def sim_mit_partikel(position, geschwindigkeit):
+    # Hilfsfunktion, um nicht immer Simulation neu zu erstellen:
+    # ein einzelnes Partikel, Welt 0..10, keine Reibung, keine Kraft auf sich selbst
+    params = SimulationParameter(
+        n_particles=1,
+        n_types=1,
+        interaction_matrix=[[1.0]],
+        seed=1,
+        world_size=10.0,
+        friction=0.0,
+        time_step=0.01,
+    )
+    sim = Simulation(params)
+    sim.particles.positions = np.array([[position[0]], [position[1]]])
+    sim.particles.velocities = np.array([[geschwindigkeit[0]], [geschwindigkeit[1]]])
+    return sim
+
+
+def test_linke_wand_spiegelt_x():
+    sim = sim_mit_partikel((0.01, 5.0), (-2.0, 1.0))
+    sim.step()
+    # x wäre -0.01 -> gespiegelt 0.01, vx dreht um, y und vy bleiben normal
+    assert sim.particles.positions[:, 0] == pytest.approx([0.01, 5.01])
+    assert sim.particles.velocities[:, 0] == pytest.approx([2.0, 1.0])
+
+
+def test_rechte_wand_spiegelt_x():
+    sim = sim_mit_partikel((9.99, 5.0), (2.0, 1.0))
+    sim.step()
+    # x wäre 10.01 -> gespiegelt 9.99
+    assert sim.particles.positions[:, 0] == pytest.approx([9.99, 5.01])
+    assert sim.particles.velocities[:, 0] == pytest.approx([-2.0, 1.0])
+
+
+def test_untere_wand_spiegelt_y():
+    sim = sim_mit_partikel((5.0, 0.01), (1.0, -2.0))
+    sim.step()
+    assert sim.particles.positions[:, 0] == pytest.approx([5.01, 0.01])
+    assert sim.particles.velocities[:, 0] == pytest.approx([1.0, 2.0])
+
+
+def test_obere_wand_spiegelt_y():
+    sim = sim_mit_partikel((5.0, 9.99), (1.0, 2.0))
+    sim.step()
+    assert sim.particles.positions[:, 0] == pytest.approx([5.01, 9.99])
+    assert sim.particles.velocities[:, 0] == pytest.approx([1.0, -2.0])
+
+
+def test_ecke_spiegelt_beide_richtungen():
+    sim = sim_mit_partikel((0.01, 0.01), (-2.0, -2.0))
+    sim.step()
+    assert sim.particles.positions[:, 0] == pytest.approx([0.01, 0.01])
+    assert sim.particles.velocities[:, 0] == pytest.approx([2.0, 2.0])
+
