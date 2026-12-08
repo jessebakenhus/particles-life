@@ -3,6 +3,10 @@ import numpy as np
 from particles_life.domain.model import Particles
 
 
+# per Ausprobieren in der Demo gewählt 
+ABSTOSSRATE = 5.0
+
+
 class Simulation:
     def __init__(self, params):
         self.params = params
@@ -36,6 +40,19 @@ class Simulation:
             nenner = np.maximum(d, p.min_distance) ** 3
             a[0, i] = np.sum(m * w * -dx / nenner)
             a[1, i] = np.sum(m * w * -dy / nenner)
+
+        # weiche Wandkraft: näher als max_influence_range an einer Wand -> linear nach 
+        # innen drücken, damit Partikel nicht am Rand kleben (Reflexion bleibt als Absicherung)
+
+        # Die Logik dahinter:
+        #             ⎧ k·(r − x)          für x < r          (linke/untere Polsterzone)
+        # a_Wand(x) = ⎨ 0                  für r ≤ x ≤ L − r  (Mitte)
+        #             ⎩ −k·(x − (L − r))   für x > L − r      (rechte/obere Polsterzone)
+
+        pos = self.particles.positions
+        r = p.max_influence_range
+        a += ABSTOSSRATE * np.maximum(r - pos, 0)
+        a -= ABSTOSSRATE * np.maximum(pos - (p.world_size - r), 0)
 
         # Geschwindigkeit: V_neu = (1 - Reibung * dt) * V + A * dt
         v = self.particles.velocities
