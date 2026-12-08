@@ -4,10 +4,10 @@ from particles_life.viz import ui
 from particles_life.viz.viewmodel import SimulationViewModel
 
 DEMO_MATRIX = [
-    [0.5, -0.3, 0.8, 0.0],
-    [-0.3, 0.2, 0.0, 0.4],
-    [0.8, 0.0, -0.4, -0.2],
-    [0.0, 0.4, -0.2, 0.3],
+    [0.5, 0.8, -0.3, -0.6],
+    [-0.6, 0.2, 0.8, 0.0],
+    [0.0, -0.6, -0.4, 0.8],
+    [0.8, 0.0, -0.6, 0.3],
 ]
 
 
