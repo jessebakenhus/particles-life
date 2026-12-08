@@ -2,7 +2,7 @@ import numpy as np
 
 from particles_life.domain.model import Particles
 
-# per Ausprobieren in der Demo gewählt 
+# per Ausprobieren in der Demo gewählt
 ABSTOSSRATE = 5.0
 
 
@@ -40,7 +40,7 @@ class Simulation:
             a[0, i] = np.sum(m * w * -dx / nenner)
             a[1, i] = np.sum(m * w * -dy / nenner)
 
-        # weiche Wandkraft: näher als max_influence_range an einer Wand -> linear nach 
+        # weiche Wandkraft: näher als max_influence_range an einer Wand -> linear nach
         # innen drücken, damit Partikel nicht am Rand kleben (Reflexion bleibt als Absicherung)
 
         # Die Logik dahinter:

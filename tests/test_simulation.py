@@ -395,8 +395,12 @@ def test_ecke_spiegelt_beide_richtungen():
 
 def test_wandkraft_drueckt_nach_innen():
     params = SimulationParameter(
-        n_particles=1, n_types=1, interaction_matrix=[[1.0]], seed=1,
-        friction=0.0, time_step=0.01,
+        n_particles=1,
+        n_types=1,
+        interaction_matrix=[[1.0]],
+        seed=1,
+        friction=0.0,
+        time_step=0.01,
     )
     sim = Simulation(params)
     sim.particles.positions = np.array([[0.5], [50.0]])
