@@ -2,7 +2,6 @@ import numpy as np
 
 from particles_life.domain.model import Particles
 
-
 # per Ausprobieren in der Demo gewählt 
 ABSTOSSRATE = 5.0
 
