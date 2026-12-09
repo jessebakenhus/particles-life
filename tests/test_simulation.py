@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from particles_life.domain.model import Particles, SimulationParameter
-from particles_life.domain.simulation import Simulation
+from particles_life.domain.simulation import ABSTOSSRATE, Simulation
 
 # werden bereits in der init teilweise getestet, trotzdem implementiert wegen Vollständigkeit
 
@@ -159,7 +159,7 @@ def test_ohne_seed_unterschiedliche_positionen():
 
 
 # Positionen werden überschrieben, damit die Tests nicht vom Zufall abhängen
-# P0 liegt bei x=0, P1 bei x=1 (y jeweils 0)
+# P0 liegt bei x=50, P1 bei x=51 (y jeweils 50), weit weg von der Wandkraft
 
 
 def test_positive_matrix_zieht_partikel_zusammen():
@@ -167,7 +167,7 @@ def test_positive_matrix_zieht_partikel_zusammen():
         n_particles=2, n_types=1, interaction_matrix=[[1.0]], seed=1
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 1.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 51.0], [50.0, 50.0]])
     sim.step()
     vx = sim.particles.velocities[0]
     assert vx[0] > 0  # P0 bewegt sich nach rechts, auf P1 zu
@@ -193,7 +193,7 @@ def test_asymmetrische_matrix_nur_ein_partikel_bewegt_sich():
         n_particles=2, n_types=2, interaction_matrix=matrix, seed=1
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 1.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 51.0], [50.0, 50.0]])
     sim.particles.types = np.array([0, 1])
     sim.step()
     vx = sim.particles.velocities[0]
@@ -210,7 +210,7 @@ def test_ausserhalb_der_reichweite_keine_kraft():
         max_influence_range=2.0,
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 5.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 55.0], [50.0, 50.0]])
     sim.step()
     assert (sim.particles.velocities == 0).all()
 
@@ -220,6 +220,7 @@ def test_partikel_wirkt_nicht_auf_sich_selbst():
         n_particles=1, n_types=1, interaction_matrix=[[1.0]], seed=1
     )
     sim = Simulation(params)
+    sim.particles.positions = np.array([[50.0], [50.0]])
     sim.step()
     assert (sim.particles.velocities == 0).all()
 
@@ -230,7 +231,7 @@ def test_gleiche_position_bleibt_endlich():
         n_particles=2, n_types=1, interaction_matrix=[[1.0]], seed=1
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 0.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 50.0], [50.0, 50.0]])
     sim.step()
     assert np.isfinite(sim.particles.velocities).all()
     assert np.isfinite(sim.particles.positions).all()
@@ -264,7 +265,7 @@ def test_impulserhaltung_bei_symmetrischer_matrix():
         n_particles=2, n_types=1, interaction_matrix=[[1.0]], seed=1
     )
     sim = Simulation(params)
-    sim.particles.positions = np.array([[0.0, 1.0], [0.0, 0.0]])
+    sim.particles.positions = np.array([[50.0, 51.0], [50.0, 50.0]])
     sim.step()
     assert sim.particles.velocities.sum(axis=1) == pytest.approx([0.0, 0.0], abs=1e-12)
 
@@ -279,6 +280,7 @@ def test_ohne_reibung_bleibt_geschwindigkeit_erhalten():
         time_step=0.01,
     )
     sim = Simulation(params)
+    sim.particles.positions = np.array([[50.0], [50.0]])
     sim.particles.velocities = np.array([[2.0], [0.0]])
     sim.step()
     assert sim.particles.velocities[0, 0] == pytest.approx(2.0)
@@ -294,6 +296,7 @@ def test_reibung_daempft_geschwindigkeit():
         time_step=0.01,
     )
     sim = Simulation(params)
+    sim.particles.positions = np.array([[50.0], [50.0]])
     sim.particles.velocities = np.array([[2.0], [0.0]])
     sim.step()
     # (1 - 10 * 0.01) * 2 = 1.8
@@ -311,6 +314,7 @@ def test_position_nutzt_neue_geschwindigkeit():
         time_step=0.01,
     )
     sim = Simulation(params)
+    sim.particles.positions = np.array([[50.0], [50.0]])
     sim.particles.velocities = np.array([[2.0], [0.0]])
     x_alt = sim.particles.positions[0, 0]
     sim.step()
@@ -335,7 +339,7 @@ def test_gleicher_seed_gleicher_verlauf():
 
 def sim_mit_partikel(position, geschwindigkeit):
     # Hilfsfunktion, um nicht immer Simulation neu zu erstellen:
-    # ein einzelnes Partikel, Welt 0..10, keine Reibung, keine Kraft auf sich selbst
+    # ein einzelnes Partikel, Welt 0..10, keine Reibung, keine Kraft auf sich selbst, keine Wandkraft
     params = SimulationParameter(
         n_particles=1,
         n_types=1,
@@ -344,6 +348,7 @@ def sim_mit_partikel(position, geschwindigkeit):
         world_size=10.0,
         friction=0.0,
         time_step=0.01,
+        max_influence_range=0.0,  # keine Wandkraft, nur Reflexion testen
     )
     sim = Simulation(params)
     sim.particles.positions = np.array([[position[0]], [position[1]]])
@@ -386,3 +391,19 @@ def test_ecke_spiegelt_beide_richtungen():
     sim.step()
     assert sim.particles.positions[:, 0] == pytest.approx([0.01, 0.01])
     assert sim.particles.velocities[:, 0] == pytest.approx([2.0, 2.0])
+
+
+def test_wandkraft_drueckt_nach_innen():
+    params = SimulationParameter(
+        n_particles=1,
+        n_types=1,
+        interaction_matrix=[[1.0]],
+        seed=1,
+        friction=0.0,
+        time_step=0.01,
+    )
+    sim = Simulation(params)
+    sim.particles.positions = np.array([[0.5], [50.0]])
+    sim.step()
+    erwartet = ABSTOSSRATE * (params.max_influence_range - 0.5) * 0.01
+    assert sim.particles.velocities[:, 0] == pytest.approx([erwartet, 0.0])
