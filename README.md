@@ -35,3 +35,9 @@ Zusätzlich spielen der Abstand zwischen den Partikeln und globale Simulationspa
   - 🐍 `viewmodel.py`: verbindet die Oberfläche (siehe `ui`) mit der konkreten Logik, die aus dem Application-Layer `application` kommt.
 - 🐍 `app.py`: von hier startet alles. Der zentrale Entry-Point.
 
+
+## Dokumentation
+
+- [Architektur](docs/architecture.md)
+- [Mathe-Doku](docs/ParticleLifeMath.pdf)
+- [Abweichungen des Codes von der Mathe-Doku](docs/abweichungen.md)
