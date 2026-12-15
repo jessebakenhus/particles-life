@@ -407,3 +407,34 @@ def test_wandkraft_drueckt_nach_innen():
     sim.step()
     erwartet = ABSTOSSRATE * (params.max_influence_range - 0.5) * 0.01
     assert sim.particles.velocities[:, 0] == pytest.approx([erwartet, 0.0])
+
+
+# Nahabstoßung: unter min_distance stoßen sich Partikel immer ab
+def test_nahabstossung_trotz_anziehender_matrix():
+    params = SimulationParameter(
+        n_particles=2, n_types=1, interaction_matrix=[[1.0]], seed=1
+    )
+    sim = Simulation(params)
+    # Der Abstand ist 0.3 und somit kleiner als min_distance von 0.5
+    sim.particles.positions = np.array([[50.0, 50.3], [50.0, 50.0]])
+    sim.step()
+    vx = sim.particles.velocities[0]
+    assert vx[0] < 0  # P0 wird nach links weggedrückt
+    assert vx[1] > 0  # P1 nach rechts
+
+
+def test_nahabstossung_unabhaengig_vom_vorzeichen_von_w():
+    params = SimulationParameter(
+        n_particles=2,
+        n_types=1,
+        interaction_matrix=[[-1.0]],
+        seed=1,
+        min_distance=2.0,
+    )
+    sim = Simulation(params)
+    # Abstand 1.8: cos(1.8) < 0, ohne festes w wäre m * w > 0 -> Anziehung
+    sim.particles.positions = np.array([[50.0, 51.8], [50.0, 50.0]])
+    sim.step()
+    vx = sim.particles.velocities[0]
+    assert vx[0] < 0
+    assert vx[1] > 0
