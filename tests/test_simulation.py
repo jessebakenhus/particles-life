@@ -194,7 +194,7 @@ def test_asymmetrische_matrix_nur_ein_partikel_bewegt_sich():
     )
     sim = Simulation(params)
     sim.particles.positions = np.array([[50.0, 51.0], [50.0, 50.0]])
-    sim.particles.types = np.array([0, 1])
+    sim.types = np.array([0, 1])
     sim.step()
     vx = sim.particles.velocities[0]
     assert vx[0] == 0  # Typ 0 ignoriert Typ 1
