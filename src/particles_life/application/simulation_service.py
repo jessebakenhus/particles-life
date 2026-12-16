@@ -13,3 +13,6 @@ class SimulationService:
     def snapshot(self):
         p = self.simulation.particles
         return p.positions, p.types
+
+    def update_params(self, params):
+        self.simulation.update_parm(params)

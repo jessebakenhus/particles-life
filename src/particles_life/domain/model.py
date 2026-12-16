@@ -3,17 +3,17 @@ import numpy as np
 
 class SimulationParameter:
     def __init__(
-        self,
-        n_particles=1000,
-        n_types=4,
-        world_size=100.0,
-        seed=None,
-        interaction_matrix=None,
-        max_influence_range=7.85,
-        decay=3.0,
-        min_distance=0.5,
-        friction=1.0,
-        time_step=0.01,
+            self,
+            n_particles=1000,
+            n_types=4,
+            world_size=100.0,
+            seed=None,
+            interaction_matrix=None,
+            max_influence_range=7.85,
+            decay=3.0,
+            min_distance=0.5,
+            friction=1.0,
+            time_step=0.01,
     ):
         if n_particles < 1:
             raise ValueError("n_particles muss mindestens 1 sein")
