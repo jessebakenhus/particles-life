@@ -2,6 +2,10 @@ import numpy as np
 
 from particles_life.domain.model import Particles
 
+# per Ausprobieren in der Demo gewählt
+ABSTOSSRATE = 5.0
+NAHABSTOSSUNG = 5.0
+
 
 class Simulation:
     def __init__(self, params):
@@ -20,6 +24,7 @@ class Simulation:
         self.decay = params.decay
         self.n_P = params.n_particles
         self.frict = params.friction
+        self.s_world = params.world_size
 
     def step(self):
         """
@@ -39,8 +44,13 @@ class Simulation:
             w = np.cos(d) * np.exp(-d / self.decay)
             w[d > self.max_infl_rnge] = 0
 
-            # Matrixwertvergleich zwischen den typen
-            m = self.matrix[self.types[i], self.types]
+            # matrixwertvergleich zwischen den typen
+            m = matrix[types[i], types]
+            # wenn Abstand unter min_distance, setzt man
+            # Matrix m auf - 5 --> abstoßen
+            m = np.where(d < p.min_distance, -NAHABSTOSSUNG, m)
+            # Nahabstoßung: unter min_distance immer abstoßen, egal was m und w
+            w = np.where(d < p.min_distance, 1.0, w)
 
             # Feld mit Mindestabstand, dann Summe über alle j
             # shortcut: min_distance begrenzt 1/r³ nach unten, Doku hat keine
@@ -48,6 +58,19 @@ class Simulation:
             nenner = np.maximum(d, self.min_d) ** 3
             acc[0, i] = np.sum(m * w * -dx / nenner)
             acc[1, i] = np.sum(m * w * -dy / nenner)
+
+        # weiche Wandkraft: näher als max_influence_range an einer Wand -> linear nach
+        # innen drücken, damit Partikel nicht am Rand kleben (Reflexion bleibt als Absicherung)
+
+        # Die Logik dahinter:
+        #             ⎧ k·(r − x)          für x < r          (linke/untere Polsterzone)
+        # a_Wand(x) = ⎨ 0                  für r ≤ x ≤ L − r  (Mitte)
+        #             ⎩ −k·(x − (L − r))   für x > L − r      (rechte/obere Polsterzone)
+
+        pos = self.particles.positions
+        r = p.max_influence_range
+        a += ABSTOSSRATE * np.maximum(r - pos, 0)
+        a -= ABSTOSSRATE * np.maximum(pos - (p.world_size - r), 0)
 
         # Geschwindigkeit: V_neu = (1 - Reibung * dt) * V + A * dt
         v = self.particles.velocities
@@ -58,3 +81,24 @@ class Simulation:
         self.particles.velocities = v
         # Position mit der neuen Geschwindigkeit: P_neu = P + V_neu * dt
         self.particles.positions += v * self.d_time
+        pos = self.particles.positions
+        L = self.s_world
+        for i in range(self.n_P):
+            # linke Wand (x = 0)
+            if pos[0, i] < 0:
+                # Position wird an y-Achse gespiegelt
+                pos[0, i] = -pos[0, i]
+                # Geschwindigkeit in x Richtung umgedreht (entgegengesetzt)
+                v[0, i] = -v[0, i]
+            # rechte Wand (x = L)
+            if pos[0, i] > L:
+                pos[0, i] = L - (pos[0, i] - L)
+                v[0, i] = -v[0, i]
+            # untere Wand (y = 0)
+            if pos[1, i] < 0:
+                pos[1, i] = -pos[1, i]  # wieder spiegeln aber diesmal an x-Achse
+                v[1, i] = -v[1, i]  # Geschw. in y-R.  umdrehen
+            # obere Wand (y = L)
+            if pos[1, i] > L:
+                pos[1, i] = L - (pos[1, i] - L)
+                v[1, i] = -v[1, i]
