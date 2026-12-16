@@ -4,6 +4,7 @@ from particles_life.domain.model import Particles
 
 # per Ausprobieren in der Demo gewählt
 ABSTOSSRATE = 5.0
+NAHABSTOSSUNG = 5.0
 
 
 class Simulation:
@@ -32,6 +33,11 @@ class Simulation:
 
             # matrixwertvergleich zwischen den typen
             m = matrix[types[i], types]
+            # wenn Abstand unter min_distance, setzt man
+            # Matrix m auf - 5 --> abstoßen
+            m = np.where(d < p.min_distance, -NAHABSTOSSUNG, m)
+            # Nahabstoßung: unter min_distance immer abstoßen, egal was m und w
+            w = np.where(d < p.min_distance, 1.0, w)
 
             # Feld mit Mindestabstand, dann Summe über alle j
             # shortcut: min_distance begrenzt 1/r³ nach unten, Doku hat keine
