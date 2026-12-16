@@ -38,7 +38,7 @@ class Simulation:
             # Abstand von i zu allen j
             dx = X[i] - X
             dy = Y[i] - Y
-            d = np.sqrt(dx ** 2 + dy ** 2)
+            d = np.sqrt(dx**2 + dy**2)
 
             # Gewichtung außerhalb der Reichweite 0
             w = np.cos(d) * np.exp(-d / self.decay)
