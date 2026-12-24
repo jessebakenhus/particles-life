@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
+    "snakeviz>=2.2.2",
 ]
 
 [project.scripts]
